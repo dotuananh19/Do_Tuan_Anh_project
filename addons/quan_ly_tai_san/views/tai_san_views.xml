@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ===================== LIST VIEW ===================== -->
+        <record id="view_tai_san_list" model="ir.ui.view">
+            <field name="name">quan_ly_tai_san.tai_san.list</field>
+            <field name="model">quan_ly_tai_san.tai_san</field>
+            <field name="arch" type="xml">
+                <tree string="Danh sách tài sản"
+                      decoration-success="trang_thai == 'san_sang'"
+                      decoration-info="trang_thai == 'dang_su_dung'"
+                      decoration-warning="trang_thai == 'bao_tri'"
+                      decoration-danger="trang_thai == 'hong'">
+                    <field name="ma_tai_san"/>
+                    <field name="ten_tai_san"/>
+                    <field name="loai_tai_san_id"/>
+                    <field name="don_vi_cung_cap"/>
+                    <field name="ngay_mua"/>
+                    <field name="bao_hanh_den"/>
+                    <field name="gia_tri" widget="monetary"
+                           options="{'currency_field': False}"/>
+                    <field name="trang_thai" widget="badge"
+                           decoration-success="trang_thai == 'san_sang'"
+                           decoration-info="trang_thai == 'dang_su_dung'"
+                           decoration-warning="trang_thai == 'bao_tri'"
+                           decoration-danger="trang_thai == 'hong'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- ===================== KANBAN VIEW ===================== -->
+        <record id="view_tai_san_kanban" model="ir.ui.view">
+            <field name="name">quan_ly_tai_san.tai_san.kanban</field>
+            <field name="model">quan_ly_tai_san.tai_san</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="trang_thai" sample="1">
+                    <field name="ten_tai_san"/>
+                    <field name="ma_tai_san"/>
+                    <field name="trang_thai"/>
+                    <field name="loai_tai_san_id"/>
+                    <field name="gia_tri"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_top mb8">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title">
+                                                <field name="ten_tai_san"/>
+                                            </strong>
+                                            <small class="o_kanban_record_subtitle text-muted">
+                                                <field name="ma_tai_san"/>
+                                            </small>
+                                        </div>
+                                        <field name="trang_thai" widget="badge"
+                                               decoration-success="trang_thai == 'san_sang'"
+                                               decoration-info="trang_thai == 'dang_su_dung'"
+                                               decoration-warning="trang_thai == 'bao_tri'"
+                                               decoration-danger="trang_thai == 'hong'"/>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <field name="loai_tai_san_id" class="text-muted"/>
+                                        <div><field name="gia_tri"/> VNĐ</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ===================== FORM VIEW ===================== -->
+        <record id="view_tai_san_form" model="ir.ui.view">
+            <field name="name">quan_ly_tai_san.tai_san.form</field>
+            <field name="model">quan_ly_tai_san.tai_san</field>
+            <field name="arch" type="xml">
+                <form string="Tài sản">
+                    <header>
+                        <button name="action_san_sang" string="Sẵn sàng" type="object"
+                                class="btn-success"
+                                attrs="{'invisible': [('trang_thai', '=', 'san_sang')]}"/>
+                        <button name="action_bao_tri" string="Bảo trì" type="object"
+                                class="btn-warning"
+                                attrs="{'invisible': [('trang_thai', 'in', ['bao_tri', 'hong'])]}"/>
+                        <button name="action_hong" string="Hỏng" type="object"
+                                class="btn-danger"
+                                attrs="{'invisible': [('trang_thai', '=', 'hong')]}"/>
+                        <field name="trang_thai" widget="statusbar"
+                               statusbar_visible="san_sang,dang_su_dung,bao_tri,hong"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box"/>
+                        <widget name="web_ribbon" title="Hỏng" bg_color="bg-danger"
+                                attrs="{'invisible': [('trang_thai', '!=', 'hong')]}"/>
+                        <widget name="web_ribbon" title="Bảo trì" bg_color="bg-warning"
+                                attrs="{'invisible': [('trang_thai', '!=', 'bao_tri')]}"/>
+                        <div class="oe_title">
+                            <label for="ten_tai_san" class="oe_edit_only"/>
+                            <h1>
+                                <field name="ten_tai_san" placeholder="Tên tài sản..."/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="Thông tin cơ bản">
+                                <field name="ma_tai_san"/>
+                                <field name="loai_tai_san_id"/>
+                                <field name="don_vi_cung_cap"/>
+                            </group>
+                            <group string="Thông tin tài chính">
+                                <field name="gia_tri"/>
+                                <field name="ngay_mua"/>
+                                <field name="bao_hanh_den"/>
+                            </group>
+                        </group>
+                        <group string="Mô tả &amp; Ghi chú">
+                            <field name="mo_ta" nolabel="1" placeholder="Mô tả chi tiết..."/>
+                            <field name="ghi_chu" nolabel="1" placeholder="Ghi chú thêm..."/>
+                        </group>
+                        <field name="hinh_anh" widget="image"
+                               options="{'size': [200, 200]}" class="oe_avatar"/>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- ===================== SEARCH VIEW ===================== -->
+        <record id="view_tai_san_search" model="ir.ui.view">
+            <field name="name">quan_ly_tai_san.tai_san.search</field>
+            <field name="model">quan_ly_tai_san.tai_san</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm tài sản">
+                    <field name="ten_tai_san"/>
+                    <field name="ma_tai_san"/>
+                    <field name="loai_tai_san_id"/>
+                    <field name="don_vi_cung_cap"/>
+                    <separator/>
+                    <filter name="san_sang" string="Sẵn sàng"
+                            domain="[('trang_thai', '=', 'san_sang')]"/>
+                    <filter name="dang_su_dung" string="🔵 Đang sử dụng"
+                            domain="[('trang_thai', '=', 'dang_su_dung')]"/>
+                    <filter name="bao_tri" string="Bảo trì"
+                            domain="[('trang_thai', '=', 'bao_tri')]"/>
+                    <filter name="hong" string="Hỏng"
+                            domain="[('trang_thai', '=', 'hong')]"/>
+                    <separator/>
+                    <group expand="0" string="Nhóm theo">
+                        <filter name="group_loai" string="Loại tài sản"
+                                context="{'group_by': 'loai_tai_san_id'}"/>
+                        <filter name="group_trang_thai" string="Trạng thái"
+                                context="{'group_by': 'trang_thai'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ===================== ACTION ===================== -->
+        <record id="action_tai_san" model="ir.actions.act_window">
+            <field name="name">Tài sản</field>
+            <field name="res_model">quan_ly_tai_san.tai_san</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="context">{'search_default_group_trang_thai': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Thêm tài sản đầu tiên</p>
+                <p>Quản lý tài sản của công ty, theo dõi trạng thái và lịch sử sử dụng.</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_phong_hop,access.phong.hop,model_quan_ly_phong_hop_phong_hop,base.group_user,1,1,1,1
+access_dat_phong,access.dat.phong,model_quan_ly_phong_hop_dat_phong,base.group_user,1,1,1,1
+access_su_dung_tai_san,access.su.dung.tai.san,model_quan_ly_phong_hop_su_dung_tai_san,base.group_user,1,1,1,1

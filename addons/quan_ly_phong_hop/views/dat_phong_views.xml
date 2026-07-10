@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ===================== LIST VIEW ===================== -->
+        <record id="view_dat_phong_list" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.dat_phong.list</field>
+            <field name="model">quan_ly_phong_hop.dat_phong</field>
+            <field name="arch" type="xml">
+                <tree string="Đặt phòng họp"
+                      decoration-muted="trang_thai in ('huy', 'ket_thuc')"
+                      decoration-success="trang_thai == 'xac_nhan'"
+                      decoration-info="trang_thai == 'dang_hop'">
+                    <field name="ma_dat_phong"/>
+                    <field name="ten_cuoc_hop"/>
+                    <field name="nhan_vien_id"/>
+                    <field name="phong_id"/>
+                    <field name="ngay_gio_bat_dau"/>
+                    <field name="ngay_gio_ket_thuc"/>
+                    <field name="trang_thai" widget="badge"
+                           decoration-muted="trang_thai in ('nhap', 'ket_thuc')"
+                           decoration-success="trang_thai == 'xac_nhan'"
+                           decoration-info="trang_thai == 'dang_hop'"
+                           decoration-danger="trang_thai == 'huy'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- ===================== CALENDAR VIEW ===================== -->
+        <record id="view_dat_phong_calendar" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.dat_phong.calendar</field>
+            <field name="model">quan_ly_phong_hop.dat_phong</field>
+            <field name="arch" type="xml">
+                <calendar string="Lịch đặt phòng"
+                          date_start="ngay_gio_bat_dau"
+                          date_stop="ngay_gio_ket_thuc"
+                          color="phong_id"
+                          quick_add="False"
+                          mode="week">
+                    <field name="ten_cuoc_hop"/>
+                    <field name="nhan_vien_id"/>
+                    <field name="phong_id"/>
+                    <field name="trang_thai"/>
+                </calendar>
+            </field>
+        </record>
+
+        <!-- ===================== FORM VIEW ===================== -->
+        <record id="view_dat_phong_form" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.dat_phong.form</field>
+            <field name="model">quan_ly_phong_hop.dat_phong</field>
+            <field name="arch" type="xml">
+                <form string="Đặt phòng họp">
+                    <header>
+                        <button name="action_xac_nhan" string="Xác nhận đặt phòng"
+                                type="object" class="btn-primary"
+                                attrs="{'invisible': [('trang_thai', '!=', 'nhap')]}"/>
+                        <button name="action_bat_dau_hop" string="Bắt đầu họp"
+                                type="object" class="btn-success"
+                                attrs="{'invisible': [('trang_thai', '!=', 'xac_nhan')]}"/>
+                        <button name="action_ket_thuc_hop" string="Kết thúc họp"
+                                type="object" class="btn-info"
+                                attrs="{'invisible': [('trang_thai', '!=', 'dang_hop')]}"/>
+                        <button name="action_huy" string="Hủy đặt phòng"
+                                type="object" class="btn-danger"
+                                confirm="Bạn có chắc muốn hủy đặt phòng này?"
+                                attrs="{'invisible': [('trang_thai', 'in', ['ket_thuc', 'huy', 'dang_hop'])]}"/>
+                        <field name="trang_thai" widget="statusbar"
+                               statusbar_visible="nhap,xac_nhan,dang_hop,ket_thuc"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box"/>
+                        <widget name="web_ribbon" title="Đang họp" bg_color="bg-info"
+                                attrs="{'invisible': [('trang_thai', '!=', 'dang_hop')]}"/>
+                        <widget name="web_ribbon" title="Đã hủy" bg_color="bg-danger"
+                                attrs="{'invisible': [('trang_thai', '!=', 'huy')]}"/>
+                        <div class="oe_title">
+                            <label for="ten_cuoc_hop" class="oe_edit_only"/>
+                            <h1>
+                                <field name="ten_cuoc_hop" placeholder="Tên cuộc họp..."/>
+                            </h1>
+                            <div class="text-muted">
+                                <field name="ma_dat_phong" readonly="1" class="fw-bold"/>
+                            </div>
+                        </div>
+                        <group>
+                            <group string="Thông tin đặt phòng">
+                                <field name="nhan_vien_id" options="{'no_create': True}"/>
+                                <field name="phong_id" options="{'no_create': True}"/>
+                                <field name="ngay_gio_bat_dau" widget="datetime"/>
+                                <field name="ngay_gio_ket_thuc" widget="datetime"/>
+                            </group>
+                            <group string="Chi tiết">
+                                <field name="muc_dich" placeholder="Mục đích cuộc họp..."/>
+                                <field name="ghi_chu" placeholder="Ghi chú thêm..."/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Thành viên tham dự" name="thanh_vien">
+                                <field name="thanh_vien_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                            </page>
+                            <page string="Tài sản sử dụng" name="tai_san">
+                                <div class="alert alert-info" role="alert"
+                                     attrs="{'invisible': [('trang_thai', '!=', 'nhap')]}">
+                                    Tài sản trong phòng sẽ được tự động ghi nhận khi bạn <b>Xác nhận đặt phòng</b>.
+                                </div>
+                                <field name="su_dung_tai_san_ids" mode="tree">
+                                    <tree editable="bottom">
+                                        <field name="tai_san_id" options="{'no_create': True}"/>
+                                        <field name="loai_tai_san" readonly="1"/>
+                                        <field name="trang_thai_tai_san" readonly="1" widget="badge"
+                                               decoration-success="trang_thai_tai_san == 'san_sang'"
+                                               decoration-info="trang_thai_tai_san == 'dang_su_dung'"
+                                               decoration-warning="trang_thai_tai_san == 'bao_tri'"
+                                               decoration-danger="trang_thai_tai_san == 'hong'"/>
+                                        <field name="ghi_chu"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- ===================== SEARCH VIEW ===================== -->
+        <record id="view_dat_phong_search" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.dat_phong.search</field>
+            <field name="model">quan_ly_phong_hop.dat_phong</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm đặt phòng">
+                    <field name="ten_cuoc_hop"/>
+                    <field name="ma_dat_phong"/>
+                    <field name="nhan_vien_id"/>
+                    <field name="phong_id"/>
+                    <separator/>
+                    <filter name="nhap" string="Nháp"
+                            domain="[('trang_thai', '=', 'nhap')]"/>
+                    <filter name="xac_nhan" string="Đã xác nhận"
+                            domain="[('trang_thai', '=', 'xac_nhan')]"/>
+                    <filter name="dang_hop" string="Đang họp"
+                            domain="[('trang_thai', '=', 'dang_hop')]"/>
+                    <filter name="ket_thuc" string="Kết thúc"
+                            domain="[('trang_thai', '=', 'ket_thuc')]"/>
+                    <filter name="huy" string="Đã hủy"
+                            domain="[('trang_thai', '=', 'huy')]"/>
+                    <separator/>
+                    <filter name="hom_nay" string="Hôm nay"
+                            domain="[('ngay_gio_bat_dau', '&gt;=', datetime.datetime.now().strftime('%Y-%m-%d 00:00:00')),
+                                     ('ngay_gio_bat_dau', '&lt;=', datetime.datetime.now().strftime('%Y-%m-%d 23:59:59'))]"/>
+                    <separator/>
+                    <group expand="0" string="Nhóm theo">
+                        <filter name="group_phong" string="Phòng họp"
+                                context="{'group_by': 'phong_id'}"/>
+                        <filter name="group_nhan_vien" string="Nhân viên đặt"
+                                context="{'group_by': 'nhan_vien_id'}"/>
+                        <filter name="group_trang_thai" string="Trạng thái"
+                                context="{'group_by': 'trang_thai'}"/>
+                        <filter name="group_ngay" string="Ngày họp"
+                                context="{'group_by': 'ngay_gio_bat_dau:day'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ===================== ACTIONS ===================== -->
+        <record id="action_dat_phong" model="ir.actions.act_window">
+            <field name="name">Đặt phòng họp</field>
+            <field name="res_model">quan_ly_phong_hop.dat_phong</field>
+            <field name="view_mode">tree,calendar,form</field>
+            <field name="context">{'search_default_xac_nhan': 1, 'search_default_dang_hop': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Tạo đặt phòng đầu tiên</p>
+                <p>Chọn phòng họp, thời gian và nhân viên để đặt phòng. Hệ thống tự động kiểm tra tính khả dụng.</p>
+            </field>
+        </record>
+
+        <record id="action_dat_phong_calendar" model="ir.actions.act_window">
+            <field name="name">Lịch phòng họp</field>
+            <field name="res_model">quan_ly_phong_hop.dat_phong</field>
+            <field name="view_mode">calendar,tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Chưa có lịch đặt phòng</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Mở rộng form nhan_vien để thêm field Telegram Chat ID -->
+        <record id="view_nhan_vien_form_telegram" model="ir.ui.view">
+            <field name="name">nhan_vien.form.telegram.inherit</field>
+            <field name="model">nhan_vien</field>
+            <field name="inherit_id" ref="nhan_su.view_nhan_vien_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@col='4']" position="inside">
+                    <field name="telegram_chat_id"
+                           string="Telegram Chat ID"
+                           help="ID chat Telegram. Nhân viên dùng lệnh /dangky trong bot để tự liên kết."/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

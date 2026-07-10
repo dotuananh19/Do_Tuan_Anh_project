@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Root menu -->
+        <menuitem id="menu_quan_ly_phong_hop_root"
+                  name="Quản Lý Phòng Họp"
+                  sequence="60"/>
+
+        <!-- Phòng họp -->
+        <menuitem id="menu_phong_hop"
+                  name="Danh sách phòng họp"
+                  parent="menu_quan_ly_phong_hop_root"
+                  action="action_phong_hop"
+                  sequence="1"/>
+
+        <!-- Lịch đặt phòng (Calendar) -->
+        <menuitem id="menu_lich_dat_phong"
+                  name="Lịch đặt phòng"
+                  parent="menu_quan_ly_phong_hop_root"
+                  action="action_dat_phong_calendar"
+                  sequence="2"/>
+
+        <!-- Danh sách đặt phòng -->
+        <menuitem id="menu_dat_phong"
+                  name="Quản lý đặt phòng"
+                  parent="menu_quan_ly_phong_hop_root"
+                  action="action_dat_phong"
+                  sequence="3"/>
+
+        <!-- Báo cáo tài sản -->
+        <menuitem id="menu_su_dung_tai_san"
+                  name="Lịch sử tài sản"
+                  parent="menu_quan_ly_phong_hop_root"
+                  action="action_su_dung_tai_san"
+                  sequence="4"/>
+
+    </data>
+</odoo>

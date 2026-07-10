@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ===================== LIST VIEW ===================== -->
+        <record id="view_phong_hop_list" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.phong_hop.list</field>
+            <field name="model">quan_ly_phong_hop.phong_hop</field>
+            <field name="arch" type="xml">
+                <tree string="Phòng họp"
+                      decoration-success="trang_thai == 'trong'"
+                      decoration-danger="trang_thai == 'dang_su_dung'"
+                      decoration-warning="trang_thai == 'bao_tri'">
+                    <field name="ma_phong"/>
+                    <field name="ten_phong"/>
+                    <field name="vi_tri"/>
+                    <field name="so_cho"/>
+                    <field name="so_tai_san"/>
+                    <field name="so_lan_dat"/>
+                    <field name="trang_thai" widget="badge"
+                           decoration-success="trang_thai == 'trong'"
+                           decoration-danger="trang_thai == 'dang_su_dung'"
+                           decoration-warning="trang_thai == 'bao_tri'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- ===================== KANBAN VIEW ===================== -->
+        <record id="view_phong_hop_kanban" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.phong_hop.kanban</field>
+            <field name="model">quan_ly_phong_hop.phong_hop</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="trang_thai" sample="1">
+                    <field name="ten_phong"/>
+                    <field name="ma_phong"/>
+                    <field name="so_cho"/>
+                    <field name="vi_tri"/>
+                    <field name="trang_thai"/>
+                    <field name="so_lan_dat"/>
+                    <field name="so_tai_san"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_top mb8">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title">
+                                                <field name="ten_phong"/>
+                                            </strong>
+                                            <small class="o_kanban_record_subtitle text-muted">
+                                                <field name="ma_phong"/>
+                                            </small>
+                                        </div>
+                                        <field name="trang_thai" widget="badge"
+                                               decoration-success="trang_thai == 'trong'"
+                                               decoration-danger="trang_thai == 'dang_su_dung'"
+                                               decoration-warning="trang_thai == 'bao_tri'"/>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <field name="vi_tri" class="text-muted"/>
+                                        <div>Sức chứa: <field name="so_cho"/> người | Tài sản: <field name="so_tai_san"/> mục</div>
+                                    </div>
+                                    <div class="o_kanban_record_bottom">
+                                        <div class="oe_kanban_bottom_left">
+                                            <field name="so_lan_dat"/> lần đặt
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ===================== FORM VIEW ===================== -->
+        <record id="view_phong_hop_form" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.phong_hop.form</field>
+            <field name="model">quan_ly_phong_hop.phong_hop</field>
+            <field name="arch" type="xml">
+                <form string="Phòng họp">
+                    <header>
+                        <button name="action_bao_tri" string="Bảo trì" type="object"
+                                class="btn-warning"
+                                attrs="{'invisible': [('trang_thai', 'in', ['bao_tri'])]}"/>
+                        <button name="action_san_sang" string="Sẵn sàng" type="object"
+                                class="btn-success"
+                                attrs="{'invisible': [('trang_thai', '=', 'trong')]}"/>
+                        <field name="trang_thai" widget="statusbar"
+                               statusbar_visible="trong,dang_su_dung,bao_tri"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_dat_phong_moi" type="object"
+                                    class="oe_stat_button" icon="fa-calendar-plus-o"
+                                    string="Đặt phòng ngay"/>
+                            <button class="oe_stat_button" icon="fa-calendar"
+                                    type="object" name="action_xem_lich_dat">
+                                <field name="so_lan_dat" widget="statinfo" string="Lần đặt"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-cubes"
+                                    type="object" name="action_xem_tai_san">
+                                <field name="so_tai_san" widget="statinfo" string="Tài sản"/>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Đang sử dụng" bg_color="bg-danger"
+                                attrs="{'invisible': [('trang_thai', '!=', 'dang_su_dung')]}"/>
+                        <widget name="web_ribbon" title="Bảo trì" bg_color="bg-warning"
+                                attrs="{'invisible': [('trang_thai', '!=', 'bao_tri')]}"/>
+                        <field name="hinh_anh" widget="image" class="oe_avatar"
+                               options="{'size': [150, 150]}"/>
+                        <div class="oe_title">
+                            <label for="ten_phong" class="oe_edit_only"/>
+                            <h1>
+                                <field name="ten_phong" placeholder="Tên phòng họp..."/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="Thông tin phòng">
+                                <field name="ma_phong"/>
+                                <field name="vi_tri"/>
+                                <field name="so_cho"/>
+                            </group>
+                            <group string="Trạng thái hiện tại">
+                                <field name="dat_phong_hien_tai_id" readonly="1"/>
+                                <field name="trang_thiet_bi" placeholder="Máy chiếu, bảng trắng, điều hoà..."/>
+                            </group>
+                        </group>
+                        <field name="mo_ta" placeholder="Mô tả phòng họp..." nolabel="1"/>
+                        <notebook>
+                            <page string="Tài sản trong phòng" name="tai_san">
+                                <field name="tai_san_ids" mode="tree">
+                                    <tree>
+                                        <field name="ma_tai_san"/>
+                                        <field name="ten_tai_san"/>
+                                        <field name="loai_tai_san_id"/>
+                                        <field name="trang_thai" widget="badge"
+                                               decoration-success="trang_thai == 'san_sang'"
+                                               decoration-info="trang_thai == 'dang_su_dung'"
+                                               decoration-warning="trang_thai == 'bao_tri'"
+                                               decoration-danger="trang_thai == 'hong'"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Lịch sử đặt phòng" name="lich_su">
+                                <field name="dat_phong_ids" mode="tree">
+                                    <tree>
+                                        <field name="ma_dat_phong"/>
+                                        <field name="ten_cuoc_hop"/>
+                                        <field name="nhan_vien_id"/>
+                                        <field name="ngay_gio_bat_dau"/>
+                                        <field name="ngay_gio_ket_thuc"/>
+                                        <field name="trang_thai" widget="badge"
+                                               decoration-muted="trang_thai in ('nhap', 'ket_thuc')"
+                                               decoration-success="trang_thai == 'xac_nhan'"
+                                               decoration-info="trang_thai == 'dang_hop'"
+                                               decoration-danger="trang_thai == 'huy'"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- ===================== SEARCH VIEW ===================== -->
+        <record id="view_phong_hop_search" model="ir.ui.view">
+            <field name="name">quan_ly_phong_hop.phong_hop.search</field>
+            <field name="model">quan_ly_phong_hop.phong_hop</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm phòng họp">
+                    <field name="ten_phong"/>
+                    <field name="ma_phong"/>
+                    <field name="vi_tri"/>
+                    <separator/>
+                    <filter name="trong" string="Trống"
+                            domain="[('trang_thai', '=', 'trong')]"/>
+                    <filter name="dang_su_dung" string="Đang sử dụng"
+                            domain="[('trang_thai', '=', 'dang_su_dung')]"/>
+                    <filter name="bao_tri" string="Bảo trì"
+                            domain="[('trang_thai', '=', 'bao_tri')]"/>
+                    <separator/>
+                    <group expand="0" string="Nhóm theo">
+                        <filter name="group_vi_tri" string="Vị trí"
+                                context="{'group_by': 'vi_tri'}"/>
+                        <filter name="group_trang_thai" string="Trạng thái"
+                                context="{'group_by': 'trang_thai'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ===================== ACTION ===================== -->
+        <record id="action_phong_hop" model="ir.actions.act_window">
+            <field name="name">Phòng họp</field>
+            <field name="res_model">quan_ly_phong_hop.phong_hop</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Thêm phòng họp mới</p>
+                <p>Quản lý danh sách phòng họp, tài sản và lịch đặt phòng.</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>
